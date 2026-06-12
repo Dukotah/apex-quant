@@ -13,6 +13,7 @@ from decimal import Decimal
 
 from apex.execution.engine import BacktestResult
 from scripts.backtest_dashboard import (
+    INITIAL_CAPITAL,
     annualized_volatility,
     build_report,
     correlation_matrix,
@@ -21,6 +22,7 @@ from scripts.backtest_dashboard import (
     risk_for,
     rolling_sharpe,
     sample_indices,
+    spy_benchmark,
 )
 
 UTC = timezone.utc
@@ -184,3 +186,44 @@ def test_build_report_structure():
     assert "drawdownPct" in rep["equityCurve"][0]
     # monthly returns present (single month here)
     assert rep["monthlyReturns"][0]["year"] == 2020
+    # default is a strategy, not a benchmark
+    assert rep["benchmark"] is False
+    assert rep["kind"] == "strategy"
+
+
+def test_build_report_benchmark_flag():
+    rep = build_report("spy", "SPY Buy & Hold", ["SPY"], _fake_result(), benchmark=True)
+    assert rep["benchmark"] is True
+    assert rep["kind"] == "benchmark"
+
+
+# ----------------------------------------------------------------- spy_benchmark
+def test_spy_benchmark_buy_and_hold(tmp_path):
+    csv = tmp_path / "px.csv"
+    csv.write_text(
+        "timestamp,symbol,open,high,low,close,volume\n"
+        "2020-01-02,SPY,100,100,100,100,1000\n"
+        "2020-01-03,SPY,110,110,110,110,1000\n"
+        "2020-01-06,SPY,121,121,121,121,1000\n",
+        encoding="utf-8",
+    )
+    res = spy_benchmark(str(csv))
+    assert res is not None
+    cap = float(INITIAL_CAPITAL)
+    # equity = capital * close/close[0] -> 100%-invested buy & hold
+    assert res.equity_curve[0] == cap
+    assert abs(res.equity_curve[1] - cap * 1.10) < 1e-6
+    assert abs(res.equity_curve[2] - cap * 1.21) < 1e-6
+    assert res.num_trades == 0  # buy & hold has no round-trip trades
+    assert len(res.equity_timestamps) == 3
+
+
+def test_spy_benchmark_missing_ticker(tmp_path):
+    csv = tmp_path / "px.csv"
+    csv.write_text(
+        "timestamp,symbol,open,high,low,close,volume\n"
+        "2020-01-02,SPY,100,100,100,100,1000\n"
+        "2020-01-03,SPY,110,110,110,110,1000\n",
+        encoding="utf-8",
+    )
+    assert spy_benchmark(str(csv), ticker="QQQ") is None

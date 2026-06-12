@@ -40,6 +40,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence
 
+from apex.core.models import AssetClass, Symbol
 from apex.data.historical_feed import HistoricalDataFeed
 from apex.execution.engine import BacktestResult
 from apex.risk.risk_manager import RiskConfig
@@ -177,8 +178,13 @@ def build_report(
     name: str,
     universe: Sequence[str],
     result: BacktestResult,
+    benchmark: bool = False,
 ) -> Dict[str, object]:
-    """Assemble one strategy's dashboard payload from its BacktestResult."""
+    """
+    Assemble one strategy's dashboard payload from its BacktestResult. Set
+    ``benchmark=True`` for a passive reference line (e.g. SPY buy & hold) so the
+    UI can style it distinctly and exclude it from "best strategy" defaults.
+    """
     equity = list(result.equity_curve)
     stamps = [t.isoformat() for t in result.equity_timestamps]
     rets = metrics.returns_from_equity(equity)
@@ -202,6 +208,8 @@ def build_report(
         "id": book_id,
         "name": name,
         "universe": list(universe),
+        "benchmark": bool(benchmark),
+        "kind": "benchmark" if benchmark else "strategy",
         "metrics": {
             "sharpe": round(metrics.sharpe_ratio(rets), 4),
             "sortino": round(metrics.sortino_ratio(rets), 4),
@@ -219,6 +227,38 @@ def build_report(
         "rollingSharpe": rolling,
         "monthlyReturns": monthly_returns(result.equity_timestamps, equity),
     }
+
+
+def spy_benchmark(data_path: str, ticker: str = "SPY") -> Optional[BacktestResult]:
+    """
+    A passive 100%-invested buy & hold of ``ticker`` over the same window — the
+    honest yardstick every strategy must beat. No strategy, no risk sizing, no
+    costs: equity[i] = capital * close[i] / close[0]. Returns None if the ticker
+    isn't in the data. (Trade-based metrics are N/A for buy & hold; only the
+    curve-derived ones — Sharpe/CAGR/maxDD/vol/Calmar — are meaningful.)
+    """
+    feed = HistoricalDataFeed([Symbol(ticker, AssetClass.ETF)], data_path)
+    feed.connect()
+    closes: List[float] = []
+    stamps = []
+    for event in feed.stream():
+        if event.bar is not None:
+            closes.append(float(event.bar.close))
+            stamps.append(event.bar.timestamp)
+    feed.disconnect()
+    if len(closes) < 2 or closes[0] == 0:
+        return None
+    cap = float(INITIAL_CAPITAL)
+    equity = [cap * (c / closes[0]) for c in closes]
+    return BacktestResult(
+        equity_curve=equity,
+        equity_timestamps=stamps,
+        trade_returns=[],
+        trade_timestamps=[],
+        initial_capital=cap,
+        final_equity=equity[-1],
+        num_trades=0,
+    )
 
 
 # ----------------------------------------------------------------------------
@@ -271,6 +311,20 @@ def run_roster(data_path: str) -> Dict[str, object]:
             )
         except Exception as exc:  # noqa: BLE001 — a bad book can't sink the roster
             logger.exception("book %s failed to backtest: %s", book.id, exc)
+
+    # SPY buy & hold — the passive yardstick every strategy must beat. Added to
+    # the leaderboard, the overlay, and the correlation matrix (corr-to-SPY is the
+    # canonical diversification check, Gauntlet Gate 7).
+    bench = spy_benchmark(data_path)
+    if bench is not None and len(bench.equity_curve) >= 2:
+        report = build_report("spy_buyhold", "SPY Buy & Hold", ["SPY"], bench, benchmark=True)
+        reports.append(report)
+        returns_by_id["spy_buyhold"] = metrics.returns_from_equity(list(bench.equity_curve))
+        names["spy_buyhold"] = "SPY Buy & Hold"
+        print(
+            f"  {'spy_buyhold':18s} Sharpe {report['metrics']['sharpe']:>6} "
+            f"CAGR {report['metrics']['cagr']:>7}%  maxDD {report['metrics']['maxDrawdownPct']:>6}%  <- BENCHMARK"
+        )
 
     # Sort the leaderboard best-Sharpe-first for a sensible default order.
     reports.sort(key=lambda r: r["metrics"]["sharpe"], reverse=True)  # type: ignore[index]

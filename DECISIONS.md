@@ -29,6 +29,14 @@ the wrong tool for "potential" — **backtests** are. New module `scripts/backte
   `tests/test_backtest_dashboard.py` (17 cases). `make check` green: **3245 passed, 94.46% cov.**
 - Consumed by apex-trader's new `/analytics` page (bundled copy of backtests.json). NOT a Gauntlet
   substitute — backtest evidence only; live/forward path untouched.
+- **SPY buy & hold benchmark added (the honest yardstick).** `spy_benchmark()` emits a passive
+  100%-invested SPY curve (no strategy/risk/costs) over the same window, tagged `benchmark=true`.
+  Result is humbling and important: **SPY Sharpe 0.87, CAGR 14.5%, +654%** over 15y — it BEATS every
+  roster strategy on Sharpe AND return (best strat trend_bond: 0.77 / 6.9% / +172%). The strategies
+  only "win" on drawdown (9–22% vs SPY 34%) — i.e. risk-reduced *under*performance, not edge. This is
+  the live counter to "the backtests look green, why not go live": they don't even beat buy-and-hold,
+  and a backtest is the most overfit number there is (the 9-gate Gauntlet + 30-day paper gate exist
+  precisely for this). Surfaced on /analytics so the gap is visible.
 
 ## Session 35 (2026-06-09) — Parallel swarm: per-sleeve attribution, regime report, coverage, dashboard liveness
 
