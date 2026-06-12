@@ -37,6 +37,14 @@ the wrong tool for "potential" — **backtests** are. New module `scripts/backte
   the live counter to "the backtests look green, why not go live": they don't even beat buy-and-hold,
   and a backtest is the most overfit number there is (the 9-gate Gauntlet + 30-day paper gate exist
   precisely for this). Surfaced on /analytics so the gap is visible.
+- **"Versus SPY" relative layer + 60/40 benchmark (owner: "the bar is beat the SPY, not win/lose money").**
+  `benchmark_relative()` attaches per-strategy alpha (Jensen), beta, information ratio (= Sharpe of the
+  active return rs−rb), and excess CAGR vs SPY; `blend_benchmark()` adds a daily-rebalanced 60/40
+  SPY/AGG reference. Verdict is stark: **every roster strategy lags SPY by 7–14%/yr CAGR with a
+  NEGATIVE information ratio** (−0.56 to −0.93). Small positive alphas (1.7–3.6%) only because beta is
+  ~0.15 (barely invested — dodged losses, missed the gains). **60/40 Sharpe 0.94 beats SPY (0.87) AND
+  every strategy** — a two-fund lazy portfolio dominates the whole roster. New bar going forward:
+  positive information ratio vs SPY, OOS, after costs. +8 tests (28 total); make check green (3253).
 
 ## Session 35 (2026-06-09) — Parallel swarm: per-sleeve attribution, regime report, coverage, dashboard liveness
 

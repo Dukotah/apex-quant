@@ -15,6 +15,8 @@ from apex.execution.engine import BacktestResult
 from scripts.backtest_dashboard import (
     INITIAL_CAPITAL,
     annualized_volatility,
+    benchmark_relative,
+    blend_benchmark,
     build_report,
     correlation_matrix,
     drawdown_series,
@@ -227,3 +229,62 @@ def test_spy_benchmark_missing_ticker(tmp_path):
         encoding="utf-8",
     )
     assert spy_benchmark(str(csv), ticker="QQQ") is None
+
+
+# ----------------------------------------------------------------- benchmark_relative
+def test_benchmark_relative_identical_series():
+    rb = [0.01, -0.02, 0.03, -0.01, 0.015, -0.005]
+    rel = benchmark_relative(rb, rb, 10.0, 10.0)
+    assert rel is not None
+    assert abs(rel["beta"] - 1.0) < 1e-9  # a series vs itself has beta 1
+    assert abs(rel["alphaPct"]) < 1e-9  # ...and zero alpha
+    assert rel["informationRatio"] == 0.0  # active return (rs-rb) is all zeros
+    assert rel["excessCagrPct"] == 0.0
+
+
+def test_benchmark_relative_leveraged_series():
+    rb = [0.01, -0.02, 0.03, -0.01, 0.015, -0.005]
+    rs = [2 * x for x in rb]  # 2x exposure
+    rel = benchmark_relative(rs, rb, 18.0, 10.0)
+    assert abs(rel["beta"] - 2.0) < 1e-9  # twice as sensitive
+    assert abs(rel["alphaPct"]) < 1e-9  # pure leverage adds no alpha
+    assert rel["excessCagrPct"] == 8.0  # 18 - 10
+
+
+def test_benchmark_relative_too_short():
+    assert benchmark_relative([0.01], [0.01], 1.0, 1.0) is None
+
+
+# ----------------------------------------------------------------- blend_benchmark
+def test_blend_benchmark_daily_rebalanced(tmp_path):
+    csv = tmp_path / "px.csv"
+    # SPY +10%/day, AGG flat then +5%. 60/40 daily-rebalanced.
+    csv.write_text(
+        "timestamp,symbol,open,high,low,close,volume\n"
+        "2020-01-02,SPY,100,100,100,100,1000\n"
+        "2020-01-02,AGG,100,100,100,100,1000\n"
+        "2020-01-03,SPY,110,110,110,110,1000\n"
+        "2020-01-03,AGG,100,100,100,100,1000\n"
+        "2020-01-06,SPY,121,121,121,121,1000\n"
+        "2020-01-06,AGG,105,105,105,105,1000\n",
+        encoding="utf-8",
+    )
+    res = blend_benchmark(str(csv))
+    assert res is not None
+    cap = float(INITIAL_CAPITAL)
+    assert res.equity_curve[0] == cap
+    # day1: 0.6*0.10 + 0.4*0.00 = 0.06
+    assert abs(res.equity_curve[1] - cap * 1.06) < 1e-6
+    # day2: 0.6*0.10 + 0.4*0.05 = 0.08, compounded on day1
+    assert abs(res.equity_curve[2] - cap * 1.06 * 1.08) < 1e-6
+
+
+def test_blend_benchmark_missing_leg(tmp_path):
+    csv = tmp_path / "px.csv"
+    csv.write_text(
+        "timestamp,symbol,open,high,low,close,volume\n"
+        "2020-01-02,SPY,100,100,100,100,1000\n"
+        "2020-01-03,SPY,110,110,110,110,1000\n",
+        encoding="utf-8",
+    )
+    assert blend_benchmark(str(csv)) is None  # no AGG leg

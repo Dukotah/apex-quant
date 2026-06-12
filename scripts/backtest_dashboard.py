@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import statistics
 import sys
 from collections import OrderedDict
 from datetime import datetime, timezone
@@ -121,9 +122,45 @@ def annualized_volatility(returns: Sequence[float], periods_per_year: int = 252)
     """Annualized standard deviation of period returns, as a fraction."""
     if len(returns) < 2:
         return 0.0
-    import statistics
-
     return statistics.pstdev(returns) * (periods_per_year**0.5)
+
+
+def benchmark_relative(
+    strat_rets: Sequence[float],
+    bench_rets: Sequence[float],
+    strat_cagr_pct: float,
+    bench_cagr_pct: float,
+) -> Optional[Dict[str, float]]:
+    """
+    How a strategy stacks up against the benchmark (SPY) — the bar that actually
+    matters. All vs the daily benchmark return series (rf = 0):
+
+      - beta:   sensitivity to the benchmark  = cov(rs, rb) / var(rb)
+      - alphaPct: annualized Jensen's alpha    = (mean(rs) - beta*mean(rb)) * 252
+                  (return above what the beta exposure alone would earn)
+      - informationRatio: skill per unit of active risk = Sharpe of (rs - rb)
+      - excessCagrPct: plain CAGR edge over the benchmark (strat - bench)
+
+    Aligned on the common (tail) length. None if too short.
+    """
+    n = min(len(strat_rets), len(bench_rets))
+    if n < 2:
+        return None
+    rs = list(strat_rets)[-n:]
+    rb = list(bench_rets)[-n:]
+    mean_s = statistics.fmean(rs)
+    mean_b = statistics.fmean(rb)
+    var_b = statistics.pvariance(rb, mu=mean_b)
+    cov = sum((a - mean_s) * (b - mean_b) for a, b in zip(rs, rb)) / n
+    beta = cov / var_b if var_b else 0.0
+    alpha_daily = mean_s - beta * mean_b
+    active = [a - b for a, b in zip(rs, rb)]
+    return {
+        "beta": round(beta, 4),
+        "alphaPct": round(alpha_daily * 252 * 100.0, 4),
+        "informationRatio": round(metrics.sharpe_ratio(active), 4),
+        "excessCagrPct": round(strat_cagr_pct - bench_cagr_pct, 4),
+    }
 
 
 def monthly_returns(
@@ -179,11 +216,15 @@ def build_report(
     universe: Sequence[str],
     result: BacktestResult,
     benchmark: bool = False,
+    bench_returns: Optional[Sequence[float]] = None,
+    bench_cagr_pct: Optional[float] = None,
 ) -> Dict[str, object]:
     """
     Assemble one strategy's dashboard payload from its BacktestResult. Set
     ``benchmark=True`` for a passive reference line (e.g. SPY buy & hold) so the
     UI can style it distinctly and exclude it from "best strategy" defaults.
+    Pass ``bench_returns`` + ``bench_cagr_pct`` (the SPY series) to attach
+    ``relativeMetrics`` (alpha/beta/IR/excess) — the "did you beat SPY" block.
     """
     equity = list(result.equity_curve)
     stamps = [t.isoformat() for t in result.equity_timestamps]
@@ -204,16 +245,22 @@ def build_report(
     ridx = sample_indices(len(pairs), MAX_CURVE_POINTS)
     rolling = [{"t": pairs[i][0], "sharpe": round(pairs[i][1], 4)} for i in ridx]
 
+    cagr_pct = round(metrics.annualized_return(equity) * 100.0, 4)
+    rel: Optional[Dict[str, float]] = None
+    if not benchmark and bench_returns is not None and bench_cagr_pct is not None:
+        rel = benchmark_relative(rets, bench_returns, cagr_pct, bench_cagr_pct)
+
     return {
         "id": book_id,
         "name": name,
         "universe": list(universe),
         "benchmark": bool(benchmark),
         "kind": "benchmark" if benchmark else "strategy",
+        "relativeMetrics": rel,
         "metrics": {
             "sharpe": round(metrics.sharpe_ratio(rets), 4),
             "sortino": round(metrics.sortino_ratio(rets), 4),
-            "cagr": round(metrics.annualized_return(equity) * 100.0, 4),
+            "cagr": cagr_pct,
             "totalReturnPct": round(metrics.total_return(equity) * 100.0, 4),
             "maxDrawdownPct": round(metrics.max_drawdown(equity) * 100.0, 4),
             "volatilityPct": round(annualized_volatility(rets) * 100.0, 4),
@@ -261,6 +308,54 @@ def spy_benchmark(data_path: str, ticker: str = "SPY") -> Optional[BacktestResul
     )
 
 
+def blend_benchmark(
+    data_path: str,
+    weights: Sequence[tuple[str, float]] = (("SPY", 0.6), ("AGG", 0.4)),
+) -> Optional[BacktestResult]:
+    """
+    A daily-rebalanced static-weight portfolio (default 60/40 SPY/AGG) — the
+    "lazy advisor" yardstick: less drawdown than 100% SPY, still passive, still
+    something a real strategy ought to beat. Returns None if any leg is missing.
+    """
+    closes_by_ticker: Dict[str, Dict[object, float]] = {}
+    for ticker, _ in weights:
+        feed = HistoricalDataFeed([Symbol(ticker, AssetClass.ETF)], data_path)
+        feed.connect()
+        d: Dict[object, float] = {}
+        for event in feed.stream():
+            if event.bar is not None:
+                d[event.bar.timestamp] = float(event.bar.close)
+        feed.disconnect()
+        if len(d) < 2:
+            return None
+        closes_by_ticker[ticker] = d
+
+    common = sorted(set.intersection(*[set(closes_by_ticker[t].keys()) for t, _ in weights]))
+    if len(common) < 2:
+        return None
+
+    cap = float(INITIAL_CAPITAL)
+    equity = [cap]
+    for i in range(1, len(common)):
+        port_ret = 0.0
+        for ticker, w in weights:
+            prev = closes_by_ticker[ticker][common[i - 1]]
+            cur = closes_by_ticker[ticker][common[i]]
+            if prev:
+                port_ret += w * (cur / prev - 1.0)
+        equity.append(equity[-1] * (1.0 + port_ret))
+
+    return BacktestResult(
+        equity_curve=equity,
+        equity_timestamps=list(common),
+        trade_returns=[],
+        trade_timestamps=[],
+        initial_capital=cap,
+        final_equity=equity[-1],
+        num_trades=0,
+    )
+
+
 # ----------------------------------------------------------------------------
 # I/O orchestration
 # ----------------------------------------------------------------------------
@@ -283,6 +378,15 @@ def run_roster(data_path: str) -> Dict[str, object]:
     window_end: Optional[str] = None
     trading_days = 0
 
+    # SPY first — it's the bar. Its daily returns + CAGR feed each strategy's
+    # relativeMetrics (alpha/beta/IR/excess), i.e. "did you actually beat SPY".
+    spy = spy_benchmark(data_path)
+    spy_rets: Optional[List[float]] = None
+    spy_cagr: Optional[float] = None
+    if spy is not None and len(spy.equity_curve) >= 2:
+        spy_rets = metrics.returns_from_equity(list(spy.equity_curve))
+        spy_cagr = round(metrics.annualized_return(list(spy.equity_curve)) * 100.0, 4)
+
     for book in default_experiments():
         try:
             strategy = book.make_strategies()[0]
@@ -297,7 +401,14 @@ def run_roster(data_path: str) -> Dict[str, object]:
             if len(result.equity_curve) < 2:
                 logger.warning("book %s produced < 2 equity points — skipped", book.id)
                 continue
-            report = build_report(book.id, book.name, universe, result)
+            report = build_report(
+                book.id,
+                book.name,
+                universe,
+                result,
+                bench_returns=spy_rets,
+                bench_cagr_pct=spy_cagr,
+            )
             reports.append(report)
             returns_by_id[book.id] = metrics.returns_from_equity(list(result.equity_curve))
             names[book.id] = book.name
@@ -312,17 +423,22 @@ def run_roster(data_path: str) -> Dict[str, object]:
         except Exception as exc:  # noqa: BLE001 — a bad book can't sink the roster
             logger.exception("book %s failed to backtest: %s", book.id, exc)
 
-    # SPY buy & hold — the passive yardstick every strategy must beat. Added to
-    # the leaderboard, the overlay, and the correlation matrix (corr-to-SPY is the
-    # canonical diversification check, Gauntlet Gate 7).
-    bench = spy_benchmark(data_path)
-    if bench is not None and len(bench.equity_curve) >= 2:
-        report = build_report("spy_buyhold", "SPY Buy & Hold", ["SPY"], bench, benchmark=True)
+    # Passive yardsticks every strategy must beat — added to the leaderboard, the
+    # overlay, and the correlation matrix (corr-to-SPY is Gauntlet Gate 7). SPY is
+    # the headline bar; 60/40 SPY/AGG is the "lazy advisor" bar (less drawdown).
+    benches: List[tuple[str, str, list, Optional[BacktestResult]]] = [
+        ("spy_buyhold", "SPY Buy & Hold", ["SPY"], spy),
+        ("blend_6040", "60/40 SPY/AGG", ["SPY", "AGG"], blend_benchmark(data_path)),
+    ]
+    for bid, blabel, buniverse, bres in benches:
+        if bres is None or len(bres.equity_curve) < 2:
+            continue
+        report = build_report(bid, blabel, buniverse, bres, benchmark=True)
         reports.append(report)
-        returns_by_id["spy_buyhold"] = metrics.returns_from_equity(list(bench.equity_curve))
-        names["spy_buyhold"] = "SPY Buy & Hold"
+        returns_by_id[bid] = metrics.returns_from_equity(list(bres.equity_curve))
+        names[bid] = blabel
         print(
-            f"  {'spy_buyhold':18s} Sharpe {report['metrics']['sharpe']:>6} "
+            f"  {bid:18s} Sharpe {report['metrics']['sharpe']:>6} "
             f"CAGR {report['metrics']['cagr']:>7}%  maxDD {report['metrics']['maxDrawdownPct']:>6}%  <- BENCHMARK"
         )
 
