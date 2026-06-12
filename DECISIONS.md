@@ -6,6 +6,30 @@
 
 ---
 
+## Session 36 (2026-06-11) — Roster backtest → dashboard analytics export
+
+Owner wants the apex-trader GUI to show ALL candidate strategies and their *potential* performance
+("feel like a data analyst"), and is fine de-prioritizing the struggling deployed trend book. The
+forward multi-book harness only has ~days of near-flat data (cron died Jun 5–8), so forward paper is
+the wrong tool for "potential" — **backtests** are. New module `scripts/backtest_dashboard.py`:
+
+- Replays the SAME roster the multi-book harness forward-tests (`run_experiments.default_experiments`)
+  over real Yahoo history (`data/real/roster.csv`, 15 ETFs × 15y, gitignored) through the deterministic
+  backtester, and emits `state/backtests.json`: per-strategy equity curve (downsampled ~260pts),
+  drawdown, rolling Sharpe (63d), monthly returns, a headline metric block, and a cross-strategy
+  daily-return **correlation matrix**.
+- **Evaluation envelope `risk_for(n)`** — backtest-only: per-position cap scaled to universe size
+  (`min(1.0, 1.5/n)`) so multi-sleeve books deploy across names instead of concentrating 100% in one
+  (the latter gave a misleading etf_rotation 56% maxDD and an inflated trend Sharpe 1.03). Aggregate
+  exposure 1.0, drawdown/daily-loss halts OFF (full-window replay). Mirrors value_vs_trend/portfolio.
+- **Sanity check vs validated results:** scaled trend lands at Sharpe **0.77** (≈ the Gauntlet-grade
+  0.82), confirming the envelope is faithful. cross_sec_momo↔trend correlation **0.87** (momentum is
+  trend-by-construction, as prior sessions found); rsi2_spy is the genuine diversifier (0.21–0.43).
+- Pure helpers (sample/drawdown/monthly/rolling/correlation/build_report) tested in
+  `tests/test_backtest_dashboard.py` (17 cases). `make check` green: **3245 passed, 94.46% cov.**
+- Consumed by apex-trader's new `/analytics` page (bundled copy of backtests.json). NOT a Gauntlet
+  substitute — backtest evidence only; live/forward path untouched.
+
 ## Session 35 (2026-06-09) — Parallel swarm: per-sleeve attribution, regime report, coverage, dashboard liveness
 
 Ran a 4-agent parallel swarm (owner asked for it) on STRICTLY DISJOINT files — the proven fan-out
