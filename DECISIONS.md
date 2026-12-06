@@ -6,6 +6,81 @@
 
 ---
 
+## Session 36 (2026-06-11) — Roster backtest → dashboard analytics export
+
+Owner wants the apex-trader GUI to show ALL candidate strategies and their *potential* performance
+("feel like a data analyst"), and is fine de-prioritizing the struggling deployed trend book. The
+forward multi-book harness only has ~days of near-flat data (cron died Jun 5–8), so forward paper is
+the wrong tool for "potential" — **backtests** are. New module `scripts/backtest_dashboard.py`:
+
+- Replays the SAME roster the multi-book harness forward-tests (`run_experiments.default_experiments`)
+  over real Yahoo history (`data/real/roster.csv`, 15 ETFs × 15y, gitignored) through the deterministic
+  backtester, and emits `state/backtests.json`: per-strategy equity curve (downsampled ~260pts),
+  drawdown, rolling Sharpe (63d), monthly returns, a headline metric block, and a cross-strategy
+  daily-return **correlation matrix**.
+- **Evaluation envelope `risk_for(n)`** — backtest-only: per-position cap scaled to universe size
+  (`min(1.0, 1.5/n)`) so multi-sleeve books deploy across names instead of concentrating 100% in one
+  (the latter gave a misleading etf_rotation 56% maxDD and an inflated trend Sharpe 1.03). Aggregate
+  exposure 1.0, drawdown/daily-loss halts OFF (full-window replay). Mirrors value_vs_trend/portfolio.
+- **Sanity check vs validated results:** scaled trend lands at Sharpe **0.77** (≈ the Gauntlet-grade
+  0.82), confirming the envelope is faithful. cross_sec_momo↔trend correlation **0.87** (momentum is
+  trend-by-construction, as prior sessions found); rsi2_spy is the genuine diversifier (0.21–0.43).
+- Pure helpers (sample/drawdown/monthly/rolling/correlation/build_report) tested in
+  `tests/test_backtest_dashboard.py` (17 cases). `make check` green: **3245 passed, 94.46% cov.**
+- Consumed by apex-trader's new `/analytics` page (bundled copy of backtests.json). NOT a Gauntlet
+  substitute — backtest evidence only; live/forward path untouched.
+- **SPY buy & hold benchmark added (the honest yardstick).** `spy_benchmark()` emits a passive
+  100%-invested SPY curve (no strategy/risk/costs) over the same window, tagged `benchmark=true`.
+  Result is humbling and important: **SPY Sharpe 0.87, CAGR 14.5%, +654%** over 15y — it BEATS every
+  roster strategy on Sharpe AND return (best strat trend_bond: 0.77 / 6.9% / +172%). The strategies
+  only "win" on drawdown (9–22% vs SPY 34%) — i.e. risk-reduced *under*performance, not edge. This is
+  the live counter to "the backtests look green, why not go live": they don't even beat buy-and-hold,
+  and a backtest is the most overfit number there is (the 9-gate Gauntlet + 30-day paper gate exist
+  precisely for this). Surfaced on /analytics so the gap is visible.
+- **"Versus SPY" relative layer + 60/40 benchmark (owner: "the bar is beat the SPY, not win/lose money").**
+  `benchmark_relative()` attaches per-strategy alpha (Jensen), beta, information ratio (= Sharpe of the
+  active return rs−rb), and excess CAGR vs SPY; `blend_benchmark()` adds a daily-rebalanced 60/40
+  SPY/AGG reference. Verdict is stark: **every roster strategy lags SPY by 7–14%/yr CAGR with a
+  NEGATIVE information ratio** (−0.56 to −0.93). Small positive alphas (1.7–3.6%) only because beta is
+  ~0.15 (barely invested — dodged losses, missed the gains). **60/40 Sharpe 0.94 beats SPY (0.87) AND
+  every strategy** — a two-fund lazy portfolio dominates the whole roster. New bar going forward:
+  positive information ratio vs SPY, OOS, after costs. +8 tests (28 total); make check green (3253).
+
+## Session 35 (2026-06-09) — Parallel swarm: per-sleeve attribution, regime report, coverage, dashboard liveness
+
+Ran a 4-agent parallel swarm (owner asked for it) on STRICTLY DISJOINT files — the proven fan-out
+pattern (Session 32's worktree-isolated agents): each agent owned its own files, no two touched the
+same file, integrated + re-gated serially by me. Crown-jewel files (RiskManager, gauntlet grading,
+run_once) deliberately kept OUT of the swarm to avoid parallel-write corruption.
+
+- **NEXT-4 (per-sleeve P&L attribution) — module landed, live wiring is a follow-up.** New
+  `apex/analytics/sleeve_attribution.py`: pure, deterministic, Decimal-money attribution — FIFO
+  round-trip matching per symbol → realized P&L / trades / win-rate / return contribution per sleeve
+  (`SleeveAttribution` frozen dataclass; `match_round_trips` + `attribute_fills`). 100% covered (17
+  tests). `scripts/report.py` gained an additive per-sleeve section (`build_report` takes an optional
+  `fills` history). **DATA GAP (logged):** `StateStore.runs` persists only a fill COUNT + an
+  end-of-cycle positions snapshot, NOT individual `FillEvent`s, so the live paper-gate report can't
+  reconstruct round-trips yet; the section prints an honest "no fill history" line until a fills table
+  exists. Closing it = LATER-5 (per-strategy/-fill persistence in StateStore) — its own session.
+- **HOR-9 (regime-segmented performance) — tool landed.** New `scripts/regime_report.py`: splits a
+  return series into vol regimes via the existing `VolatilityRegimeClassifier` (causal, no look-ahead)
+  + `regime_split_metrics`, reports per-regime Sharpe/return/maxDD/n. Surfaces a strategy that only
+  works in one vol regime as a regime bet. 100% covered (16 tests).
+- **NEXT-10 (coverage uplift).** The four thin modules (backtester/base_strategy/config/metrics) were
+  already at 100% from a prior pass; added +15 genuinely behavioral tests (hand-computed Sharpe/Sortino,
+  fail-closed config parsing, bar-over-tick precedence, etc.), not coverage-padding.
+- **Dashboard (apex-trader) — cron-liveness indicator.** Improved the topbar `AutoRefresh`: derives
+  age from `status.generatedAt`, flips the green "Live" chip to a `warn`-toned "Stale" chip + tooltip
+  past a 26h threshold (matches this engine's watchdog window) — makes the silent-cron failure mode
+  VISIBLE, complementing S34's dead-man's-switch. Hydration-safe, no new deps. e2e spec added.
+  Build verification PENDING: no Node toolchain on this machine; pushed as an apex-trader PR for
+  its own CI/Vercel to build.
+
+**Verification (apex-quant).** `make check` green: ruff + format clean; **3228 tests pass, 94.46%
+coverage**. Branch `feat/parallel-swarm`.
+
+---
+
 ## Session 34 (2026-06-08) — NEXT-7: external dead-man's-switch + the perpetual R&D roadmap
 
 **Context.** New operator session. Wrote `docs/ROADMAP-PERPETUAL.md` — the layer *above*
