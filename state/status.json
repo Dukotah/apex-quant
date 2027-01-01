@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-31T00:40:38.264783+00:00",
+  "generatedAt": "2027-01-01T00:57:07.735947+00:00",
   "mode": "paper",
   "halted": false,
   "haltReason": null,
   "account": {
-    "equity": 101113.45,
+    "equity": 101196.245,
     "cash": 84000.58,
     "buyingPower": 84000.58,
-    "peakEquity": 101113.45,
+    "peakEquity": 101196.245,
     "currentDrawdownPct": 0.0,
     "dailyStartEquity": 100000.0,
-    "dayPnl": 1113.45,
-    "dayPnlPct": 0.0111345
+    "dayPnl": 1196.245,
+    "dayPnlPct": 0.01196245
   },
   "equityCurve": [
     {
@@ -773,6 +773,11 @@
       "t": "2026-12-31T00:40:35.599103+00:00",
       "equity": 101113.45,
       "drawdownPct": 0.008820228513497699
+    },
+    {
+      "t": "2027-01-01T00:57:05.202360+00:00",
+      "equity": 101196.245,
+      "drawdownPct": 0.008008618097868292
     }
   ],
   "positions": [
@@ -781,11 +786,11 @@
       "assetClass": "etf",
       "quantity": 571.0,
       "avgPrice": 28.02,
-      "lastPrice": 29.97,
-      "marketValue": 17112.87,
-      "unrealizedPnl": 1113.45,
-      "unrealizedPnlPct": 0.069593147751606,
-      "weightPct": 0.16924424989949408,
+      "lastPrice": 30.115,
+      "marketValue": 17195.665,
+      "unrealizedPnl": 1196.245,
+      "unrealizedPnlPct": 0.07476802284082798,
+      "weightPct": 0.16992394332418165,
       "strategyId": "multi_asset_trend"
     }
   ],
@@ -801,16 +806,16 @@
   ],
   "paperGate": {
     "startDate": "2026-06-04T23:39:01.443559+00:00",
-    "daysElapsed": 152,
+    "daysElapsed": 153,
     "daysRequired": 30,
-    "rollingSharpe": 0.8248026937158055,
+    "rollingSharpe": 0.8812537148365003,
     "targetSharpe": 1.0,
     "withinBacktestBand": true
   },
   "gauntlet": [],
   "alerts": [
     {
-      "t": "2026-12-31T00:40:38.264783+00:00",
+      "t": "2027-01-01T00:57:07.735947+00:00",
       "level": "critical",
       "kind": "drift",
       "message": "rolling Sharpe -0.44 < floor 0.59 (-51% of validated) \u2014 alpha decay"
@@ -824,14 +829,14 @@
       "status": "quarantined",
       "halted": false,
       "account": {
-        "equity": 101113.45,
+        "equity": 101196.245,
         "cash": 84000.58,
         "buyingPower": 84000.58,
-        "peakEquity": 101113.45,
+        "peakEquity": 101196.245,
         "currentDrawdownPct": 0.0,
         "dailyStartEquity": 100000.0,
-        "dayPnl": 1113.45,
-        "dayPnlPct": 0.0111345
+        "dayPnl": 1196.245,
+        "dayPnlPct": 0.01196245
       },
       "equityCurve": [
         {
@@ -1593,6 +1598,11 @@
           "t": "2026-12-31T00:40:35.599103+00:00",
           "equity": 101113.45,
           "drawdownPct": 0.008820228513497699
+        },
+        {
+          "t": "2027-01-01T00:57:05.202360+00:00",
+          "equity": 101196.245,
+          "drawdownPct": 0.008008618097868292
         }
       ],
       "positions": [
@@ -1601,28 +1611,28 @@
           "assetClass": "etf",
           "quantity": 571.0,
           "avgPrice": 28.02,
-          "lastPrice": 29.97,
-          "marketValue": 17112.87,
-          "unrealizedPnl": 1113.45,
-          "unrealizedPnlPct": 0.069593147751606,
-          "weightPct": 0.16924424989949408,
+          "lastPrice": 30.115,
+          "marketValue": 17195.665,
+          "unrealizedPnl": 1196.245,
+          "unrealizedPnlPct": 0.07476802284082798,
+          "weightPct": 0.16992394332418165,
           "strategyId": "multi_asset_trend"
         }
       ],
       "paperGate": {
         "startDate": "2026-06-04T23:39:01.443559+00:00",
-        "daysElapsed": 152,
+        "daysElapsed": 153,
         "daysRequired": 30,
-        "rollingSharpe": 0.8248026937158055,
+        "rollingSharpe": 0.8812537148365003,
         "targetSharpe": 1.0,
         "withinBacktestBand": true
       },
       "summary": {
-        "totalReturnPct": 0.011134500000000047,
-        "sharpe": 0.8248026937158055,
+        "totalReturnPct": 0.011962449999999958,
+        "sharpe": 0.8812537148365003,
         "maxDrawdownPct": 0.020679278560241626,
-        "dayPnlPct": 0.0111345,
-        "sessions": 152
+        "dayPnlPct": 0.01196245,
+        "sessions": 153
       }
     },
     {
@@ -2381,23 +2391,28 @@
           "t": "2026-12-31T00:40:37.690145+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.021142779595914294
+        },
+        {
+          "t": "2027-01-01T00:57:07.244203+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.021142779595914294
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:46.330142+00:00",
-        "daysElapsed": 148,
+        "daysElapsed": 149,
         "daysRequired": 30,
-        "rollingSharpe": 0.014454959976933182,
+        "rollingSharpe": 0.014406042842053947,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": 0.0,
-        "sharpe": 0.014454959976933182,
+        "sharpe": 0.014406042842053947,
         "maxDrawdownPct": 0.023321989163355473,
         "dayPnlPct": 0.0,
-        "sessions": 148
+        "sessions": 149
       }
     },
     {
@@ -3156,12 +3171,17 @@
           "t": "2026-12-31T00:40:37.250811+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.0
+        },
+        {
+          "t": "2027-01-01T00:57:06.738076+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.0
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:45.716237+00:00",
-        "daysElapsed": 148,
+        "daysElapsed": 149,
         "daysRequired": 30,
         "rollingSharpe": 0.0,
         "targetSharpe": 1.0,
@@ -3172,7 +3192,7 @@
         "sharpe": 0.0,
         "maxDrawdownPct": 0.0,
         "dayPnlPct": 0.0,
-        "sessions": 148
+        "sessions": 149
       }
     },
     {
@@ -3182,14 +3202,14 @@
       "status": "quarantined",
       "halted": false,
       "account": {
-        "equity": 99620.39792,
+        "equity": 99394.45792,
         "cash": 75012.95792,
         "buyingPower": 75012.95792,
         "peakEquity": 100000.0,
-        "currentDrawdownPct": 0.0037960208,
+        "currentDrawdownPct": 0.0060554208,
         "dailyStartEquity": 100000.0,
-        "dayPnl": -379.60208,
-        "dayPnlPct": -0.0037960208
+        "dayPnl": -605.54208,
+        "dayPnlPct": -0.0060554208
       },
       "equityCurve": [
         {
@@ -3931,6 +3951,11 @@
           "t": "2026-12-31T00:40:37.399062+00:00",
           "equity": 99620.39792,
           "drawdownPct": 0.0037960207999999693
+        },
+        {
+          "t": "2027-01-01T00:57:06.925981+00:00",
+          "equity": 99394.45792,
+          "drawdownPct": 0.006055420799999992
         }
       ],
       "positions": [
@@ -3939,28 +3964,28 @@
           "assetClass": "equity",
           "quantity": 572.0,
           "avgPrice": 43.68364,
-          "lastPrice": 43.02,
-          "marketValue": 24607.44,
-          "unrealizedPnl": -379.60208,
-          "unrealizedPnlPct": -0.015191957446769546,
-          "weightPct": 0.24701206292872835,
+          "lastPrice": 42.625,
+          "marketValue": 24381.5,
+          "unrealizedPnl": -605.54208,
+          "unrealizedPnlPct": -0.02423424421591241,
+          "weightPct": 0.24530039712701115,
           "strategyId": "multi_asset_trend"
         }
       ],
       "paperGate": {
         "startDate": "2026-06-08T20:37:45.934700+00:00",
-        "daysElapsed": 148,
+        "daysElapsed": 149,
         "daysRequired": 30,
-        "rollingSharpe": -1.467560097358674,
+        "rollingSharpe": -1.950135734183862,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
-        "totalReturnPct": -0.0037960207999999662,
-        "sharpe": -1.467560097358674,
-        "maxDrawdownPct": 0.0037960207999999693,
-        "dayPnlPct": -0.0037960208,
-        "sessions": 148
+        "totalReturnPct": -0.006055420799999989,
+        "sharpe": -1.950135734183862,
+        "maxDrawdownPct": 0.006055420799999992,
+        "dayPnlPct": -0.0060554208,
+        "sessions": 149
       }
     },
     {
@@ -4719,23 +4744,28 @@
           "t": "2026-12-31T00:40:37.619590+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.00340191606222678
+        },
+        {
+          "t": "2027-01-01T00:57:07.161464+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.00340191606222678
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:46.224733+00:00",
-        "daysElapsed": 148,
+        "daysElapsed": 149,
         "daysRequired": 30,
-        "rollingSharpe": 0.00327464101192471,
+        "rollingSharpe": 0.003263559284202597,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": 0.0,
-        "sharpe": 0.00327464101192471,
+        "sharpe": 0.003263559284202597,
         "maxDrawdownPct": 0.00340191606222678,
         "dayPnlPct": 0.0,
-        "sessions": 148
+        "sessions": 149
       }
     },
     {
@@ -4745,14 +4775,14 @@
       "status": "quarantined",
       "halted": false,
       "account": {
-        "equity": 99966.00475,
+        "equity": 99762.42475,
         "cash": 75114.88975,
         "buyingPower": 75114.88975,
         "peakEquity": 100000.0,
-        "currentDrawdownPct": 0.0003399525,
+        "currentDrawdownPct": 0.0023757525,
         "dailyStartEquity": 100000.0,
-        "dayPnl": -33.99525,
-        "dayPnlPct": -0.0003399525
+        "dayPnl": -237.57525,
+        "dayPnlPct": -0.0023757525
       },
       "equityCurve": [
         {
@@ -5494,6 +5524,11 @@
           "t": "2026-12-31T00:40:37.338069+00:00",
           "equity": 99966.00475,
           "drawdownPct": 0.0003399525000000722
+        },
+        {
+          "t": "2027-01-01T00:57:06.841480+00:00",
+          "equity": 99762.42475,
+          "drawdownPct": 0.0023757524999999443
         }
       ],
       "positions": [
@@ -5502,28 +5537,28 @@
           "assetClass": "equity",
           "quantity": 261.0,
           "avgPrice": 95.34525,
-          "lastPrice": 95.215,
-          "marketValue": 24851.115,
-          "unrealizedPnl": -33.99525,
-          "unrealizedPnlPct": -0.0013660879802612086,
-          "weightPct": 0.24859566071634967,
+          "lastPrice": 94.435,
+          "marketValue": 24647.535,
+          "unrealizedPnl": -237.57525,
+          "unrealizedPnlPct": -0.009546883562631595,
+          "weightPct": 0.24706230889802025,
           "strategyId": "multi_asset_trend"
         }
       ],
       "paperGate": {
         "startDate": "2026-06-08T20:37:45.843363+00:00",
-        "daysElapsed": 148,
+        "daysElapsed": 149,
         "daysRequired": 30,
-        "rollingSharpe": -0.10633152343349572,
+        "rollingSharpe": -0.6777286719957546,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
-        "totalReturnPct": -0.0003399525000000736,
-        "sharpe": -0.10633152343349572,
+        "totalReturnPct": -0.0023757524999999946,
+        "sharpe": -0.6777286719957546,
         "maxDrawdownPct": 0.0035285513999999967,
-        "dayPnlPct": -0.0003399525,
-        "sessions": 148
+        "dayPnlPct": -0.0023757525,
+        "sessions": 149
       }
     },
     {
@@ -6282,23 +6317,28 @@
           "t": "2026-12-31T00:40:36.507575+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.02165799626124167
+        },
+        {
+          "t": "2027-01-01T00:57:06.045081+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.02165799626124167
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:44.755588+00:00",
-        "daysElapsed": 148,
+        "daysElapsed": 149,
         "daysRequired": 30,
-        "rollingSharpe": 0.018521371384794455,
+        "rollingSharpe": 0.018458693044398452,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": 0.0,
-        "sharpe": 0.018521371384794455,
+        "sharpe": 0.018458693044398452,
         "maxDrawdownPct": 0.03225084554982137,
         "dayPnlPct": 0.0,
-        "sessions": 148
+        "sessions": 149
       }
     }
   ]
