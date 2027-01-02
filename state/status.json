@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T00:57:07.735947+00:00",
+  "generatedAt": "2027-01-02T00:56:30.982710+00:00",
   "mode": "paper",
   "halted": false,
   "haltReason": null,
@@ -778,6 +778,11 @@
       "t": "2027-01-01T00:57:05.202360+00:00",
       "equity": 101196.245,
       "drawdownPct": 0.008008618097868292
+    },
+    {
+      "t": "2027-01-02T00:56:26.523156+00:00",
+      "equity": 101196.245,
+      "drawdownPct": 0.008008618097868292
     }
   ],
   "positions": [
@@ -806,16 +811,16 @@
   ],
   "paperGate": {
     "startDate": "2026-06-04T23:39:01.443559+00:00",
-    "daysElapsed": 153,
+    "daysElapsed": 154,
     "daysRequired": 30,
-    "rollingSharpe": 0.8812537148365003,
+    "rollingSharpe": 0.878360233481138,
     "targetSharpe": 1.0,
     "withinBacktestBand": true
   },
   "gauntlet": [],
   "alerts": [
     {
-      "t": "2027-01-01T00:57:07.735947+00:00",
+      "t": "2027-01-02T00:56:30.982710+00:00",
       "level": "critical",
       "kind": "drift",
       "message": "rolling Sharpe -0.44 < floor 0.59 (-51% of validated) \u2014 alpha decay"
@@ -1603,6 +1608,11 @@
           "t": "2027-01-01T00:57:05.202360+00:00",
           "equity": 101196.245,
           "drawdownPct": 0.008008618097868292
+        },
+        {
+          "t": "2027-01-02T00:56:26.523156+00:00",
+          "equity": 101196.245,
+          "drawdownPct": 0.008008618097868292
         }
       ],
       "positions": [
@@ -1621,18 +1631,18 @@
       ],
       "paperGate": {
         "startDate": "2026-06-04T23:39:01.443559+00:00",
-        "daysElapsed": 153,
+        "daysElapsed": 154,
         "daysRequired": 30,
-        "rollingSharpe": 0.8812537148365003,
+        "rollingSharpe": 0.878360233481138,
         "targetSharpe": 1.0,
         "withinBacktestBand": true
       },
       "summary": {
         "totalReturnPct": 0.011962449999999958,
-        "sharpe": 0.8812537148365003,
+        "sharpe": 0.878360233481138,
         "maxDrawdownPct": 0.020679278560241626,
         "dayPnlPct": 0.01196245,
-        "sessions": 153
+        "sessions": 154
       }
     },
     {
@@ -2396,23 +2406,28 @@
           "t": "2027-01-01T00:57:07.244203+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.021142779595914294
+        },
+        {
+          "t": "2027-01-02T00:56:30.183824+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.021142779595914294
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:46.330142+00:00",
-        "daysElapsed": 149,
+        "daysElapsed": 150,
         "daysRequired": 30,
-        "rollingSharpe": 0.014406042842053947,
+        "rollingSharpe": 0.014357618991945374,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": 0.0,
-        "sharpe": 0.014406042842053947,
+        "sharpe": 0.014357618991945374,
         "maxDrawdownPct": 0.023321989163355473,
         "dayPnlPct": 0.0,
-        "sessions": 149
+        "sessions": 150
       }
     },
     {
@@ -3176,12 +3191,17 @@
           "t": "2027-01-01T00:57:06.738076+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.0
+        },
+        {
+          "t": "2027-01-02T00:56:29.679475+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.0
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:45.716237+00:00",
-        "daysElapsed": 149,
+        "daysElapsed": 150,
         "daysRequired": 30,
         "rollingSharpe": 0.0,
         "targetSharpe": 1.0,
@@ -3192,7 +3212,7 @@
         "sharpe": 0.0,
         "maxDrawdownPct": 0.0,
         "dayPnlPct": 0.0,
-        "sessions": 149
+        "sessions": 150
       }
     },
     {
@@ -3956,6 +3976,11 @@
           "t": "2027-01-01T00:57:06.925981+00:00",
           "equity": 99394.45792,
           "drawdownPct": 0.006055420799999992
+        },
+        {
+          "t": "2027-01-02T00:56:29.841686+00:00",
+          "equity": 99394.45792,
+          "drawdownPct": 0.006055420799999992
         }
       ],
       "positions": [
@@ -3974,18 +3999,18 @@
       ],
       "paperGate": {
         "startDate": "2026-06-08T20:37:45.934700+00:00",
-        "daysElapsed": 149,
+        "daysElapsed": 150,
         "daysRequired": 30,
-        "rollingSharpe": -1.950135734183862,
+        "rollingSharpe": -1.9434822177448288,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": -0.006055420799999989,
-        "sharpe": -1.950135734183862,
+        "sharpe": -1.9434822177448288,
         "maxDrawdownPct": 0.006055420799999992,
         "dayPnlPct": -0.0060554208,
-        "sessions": 149
+        "sessions": 150
       }
     },
     {
@@ -4749,23 +4774,28 @@
           "t": "2027-01-01T00:57:07.161464+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.00340191606222678
+        },
+        {
+          "t": "2027-01-02T00:56:30.101584+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.00340191606222678
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:46.224733+00:00",
-        "daysElapsed": 149,
+        "daysElapsed": 150,
         "daysRequired": 30,
-        "rollingSharpe": 0.003263559284202597,
+        "rollingSharpe": 0.003252589305528789,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": 0.0,
-        "sharpe": 0.003263559284202597,
+        "sharpe": 0.003252589305528789,
         "maxDrawdownPct": 0.00340191606222678,
         "dayPnlPct": 0.0,
-        "sessions": 149
+        "sessions": 150
       }
     },
     {
@@ -5529,6 +5559,11 @@
           "t": "2027-01-01T00:57:06.841480+00:00",
           "equity": 99762.42475,
           "drawdownPct": 0.0023757524999999443
+        },
+        {
+          "t": "2027-01-02T00:56:29.767813+00:00",
+          "equity": 99762.42475,
+          "drawdownPct": 0.0023757524999999443
         }
       ],
       "positions": [
@@ -5547,18 +5582,18 @@
       ],
       "paperGate": {
         "startDate": "2026-06-08T20:37:45.843363+00:00",
-        "daysElapsed": 149,
+        "daysElapsed": 150,
         "daysRequired": 30,
-        "rollingSharpe": -0.6777286719957546,
+        "rollingSharpe": -0.6754464547014798,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": -0.0023757524999999946,
-        "sharpe": -0.6777286719957546,
+        "sharpe": -0.6754464547014798,
         "maxDrawdownPct": 0.0035285513999999967,
         "dayPnlPct": -0.0023757525,
-        "sessions": 149
+        "sessions": 150
       }
     },
     {
@@ -6322,23 +6357,28 @@
           "t": "2027-01-01T00:57:06.045081+00:00",
           "equity": 100000.0,
           "drawdownPct": 0.02165799626124167
+        },
+        {
+          "t": "2027-01-02T00:56:28.840399+00:00",
+          "equity": 100000.0,
+          "drawdownPct": 0.02165799626124167
         }
       ],
       "positions": [],
       "paperGate": {
         "startDate": "2026-06-08T20:37:44.755588+00:00",
-        "daysElapsed": 149,
+        "daysElapsed": 150,
         "daysRequired": 30,
-        "rollingSharpe": 0.018458693044398452,
+        "rollingSharpe": 0.01839664675833481,
         "targetSharpe": 1.0,
         "withinBacktestBand": false
       },
       "summary": {
         "totalReturnPct": 0.0,
-        "sharpe": 0.018458693044398452,
+        "sharpe": 0.01839664675833481,
         "maxDrawdownPct": 0.03225084554982137,
         "dayPnlPct": 0.0,
-        "sessions": 149
+        "sessions": 150
       }
     }
   ]
